@@ -1,7 +1,7 @@
 [project]
 name = "expdesk"
 version = "0.1.0"
-description = "Add your description here"
+description = "An interface for AB-testing, using functions that I've previously built in abkit"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

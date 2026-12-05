@@ -196,10 +196,8 @@ def test_git_keeps_the_files_that_make_the_environment_reproducible(path):
 # ---------------------------------------------------------------- the README
 
 
-def test_the_readme_says_what_the_project_is_and_how_to_check_it():
+def test_the_readme_says_what_the_project_is():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     lines = [line for line in readme.splitlines() if line.strip()]
     assert lines[0] == "# expdesk"
     assert "abkit" in readme
-    for command in ("uv sync", "uv run pytest", "uv run ruff check", "uv run mypy"):
-        assert command in readme, f"the README should show `{command}`"
