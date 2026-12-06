@@ -1,8 +1,17 @@
-import re
 import math
+import re
 
-KNOWN_METRICS = frozenset(["n_sessions", "n_events", "n_views",
-                           "n_carts", "n_purchases", "revenue", "converted"])
+KNOWN_METRICS = frozenset(
+    [
+        "n_sessions",
+        "n_events",
+        "n_views",
+        "n_carts",
+        "n_purchases",
+        "revenue",
+        "converted",
+    ]
+)
 Shares = dict[str, float]
 Registry = dict[str, tuple[Shares, tuple[str, ...]]]
 
@@ -15,10 +24,11 @@ def normalize_name(name: str) -> str:
 
     norm_name = name.lower().strip()
 
-    _PATTERN = re.compile(r'[A-Za-z][A-Za-z0-9-]{1,38}[A-Za-z0-9]')
+    _PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9-]{1,38}[A-Za-z0-9]")
     if _PATTERN.fullmatch(norm_name) is None:
         raise ValueError(f"name {name!r} must not contain any special characters")
     return norm_name
+
 
 def equal_shares(variants: list[str]) -> Shares:
     """A dictionary giving each variant the share 1/n in the order given"""
@@ -34,13 +44,14 @@ def equal_shares(variants: list[str]) -> Shares:
 
     return Shares
 
+
 def validate_shares(shares: Shares) -> None:
     """Raise unless the shares describe a valid design."""
     if len(shares) < 2:
         raise ValueError("an experiment needs at least two variants")
-    if "control" not in shares.keys():
+    if "control" not in shares:
         raise ValueError("no control group in shares")
-    total_shares = 0
+    total_shares = 0.0
 
     for group, share in shares.items():
         if not (isinstance(share, (int, float)) and not isinstance(share, bool)):
@@ -54,6 +65,7 @@ def validate_shares(shares: Shares) -> None:
 
     if not math.isclose(total_shares, 1, abs_tol=1e-9):
         raise ValueError("shares should add up to 1")
+
 
 def validate_metrics(metrics: list[str]) -> tuple[str, ...]:
     """returns the metrics in a tuple in the given order"""
@@ -72,12 +84,12 @@ def validate_metrics(metrics: list[str]) -> tuple[str, ...]:
 
     return tuple(metrics)
 
-def register(registry: Registry, name: str, shares: Shares,
-             metrics: list[str]) -> str:
+
+def register(registry: Registry, name: str, shares: Shares, metrics: list[str]) -> str:
     """register the experiment with the registry"""
 
     key = normalize_name(name)
-    if key in registry.keys():
+    if key in registry:
         raise ValueError(f"experiment {name!r} already registered")
 
     validate_shares(shares)
@@ -87,13 +99,14 @@ def register(registry: Registry, name: str, shares: Shares,
 
     return key
 
+
 def summary(registry: Registry, name: str) -> str:
     """summarize the experiment from the registry"""
     name_norm = normalize_name(name)
-    if name_norm not in registry.keys():
+    if name_norm not in registry:
         raise KeyError(f"experiment {name!r} not registered in {sorted(registry)}")
 
-    widht = max(len(g) for g in registry[name_norm][0].keys())
+    widht = max(len(g) for g in registry[name_norm][0])
     variants = len(registry[name_norm][0])
     metrics = len(registry[name_norm][1])
     string = f"{name_norm}: {variants} variants, {metrics} metrics\n"
@@ -103,7 +116,10 @@ def summary(registry: Registry, name: str) -> str:
     string += f"metrics: {', '.join(registry[name_norm][1])}"
     return string
 
-def srm_inputs(shares: Shares, counts: dict[str, int])-> tuple[tuple[int, ...], tuple[float, ...]]:
+
+def srm_inputs(
+    shares: Shares, counts: dict[str, int]
+) -> tuple[tuple[int, ...], tuple[float, ...]]:
     """Lines observed user counts up with the design, both in the order of shares"""
 
     share = []
@@ -123,8 +139,8 @@ def srm_inputs(shares: Shares, counts: dict[str, int])-> tuple[tuple[int, ...], 
     if extra:
         raise ValueError(f"extra {sorted(extra)} groups from shares")
 
-    for group in shares.keys():
+    for group in shares:
         share.append(shares[group])
         count.append(counts[group])
 
-    return tuple([tuple(count), tuple(share)])
+    return tuple(count), tuple(share)
